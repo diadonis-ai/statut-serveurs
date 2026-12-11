@@ -5,7 +5,7 @@ sites:
   - name: n8n (agent commercial)
     url: https://n8n.globalcomagency.com/healthz
   - name: TEST alerte (a supprimer)
-    url: https://n8n.globalcomagency.com/test-alerte-upptime
+    url: https://test-alerte-upptime.globalcomagency.com
 
 status-website:
   baseUrl: /statut-serveurs
