@@ -50,7 +50,7 @@ jobs:
             exit 0
           fi
 
-          URL=$(printf '%s' "$CORPS $TITRE" | grep -oE 'https?://[^ )]+' | head -1)
+          URL=$(printf '%s' "$CORPS $TITRE" | grep -oE 'https?://[^ )]+' | grep -v '^https://github\.com/' | head -1)
           echo "Adresse à re-tester : $URL"
           sleep 60
           for i in 1 2 3; do
