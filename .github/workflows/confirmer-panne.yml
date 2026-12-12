@@ -1,0 +1,66 @@
+# Confirme une panne avant de prévenir Aurélien sur Telegram.
+# Upptime ouvre un ticket « status » quand un site ne répond pas : on re-teste
+# 1 minute plus tard, 3 fois. Si le site répond, c'est une fausse alerte : pas de
+# message. Sinon, message « panne confirmée ». Quand Upptime ferme le ticket,
+# message « ça remarche », seulement si la panne avait été confirmée.
+# Les alertes directes d'Upptime sont coupées (secret NOTIFICATION_TELEGRAM supprimé).
+name: Confirmer une panne
+
+on:
+  issues:
+    types: [opened, closed]
+
+permissions:
+  issues: write
+
+jobs:
+  confirmer:
+    if: contains(github.event.issue.labels.*.name, 'status')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-tester puis prévenir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          ACTION: ${{ github.event.action }}
+          NUMERO: ${{ github.event.issue.number }}
+          TITRE: ${{ github.event.issue.title }}
+          CORPS: ${{ github.event.issue.body }}
+          LIEN: ${{ github.event.issue.html_url }}
+          CONFIRMEE: ${{ contains(github.event.issue.labels.*.name, 'panne-confirmee') }}
+          BOT: ${{ secrets.NOTIFICATION_TELEGRAM_BOT_KEY }}
+          CHAT: ${{ secrets.NOTIFICATION_TELEGRAM_CHAT_ID }}
+        run: |
+          envoyer() {
+            curl -s -o /dev/null -w "Telegram : %{http_code}\n" \
+              "https://api.telegram.org/bot${BOT}/sendMessage" \
+              --data-urlencode "chat_id=${CHAT}" --data-urlencode "text=$1" \
+              --data-urlencode "disable_web_page_preview=true"
+          }
+          NOM=$(printf '%s' "$TITRE" | sed -E 's/^[^ ]+ //; s/ is down$//; s/ has degraded performance$//')
+
+          if [ "$ACTION" = "closed" ]; then
+            if [ "$CONFIRMEE" = "true" ]; then
+              envoyer "🟩 ${NOM} remarche. ${LIEN}"
+            else
+              echo "Fausse alerte déjà classée : aucun message."
+            fi
+            exit 0
+          fi
+
+          URL=$(printf '%s' "$CORPS $TITRE" | grep -oE 'https?://[^ )]+' | head -1)
+          echo "Adresse à re-tester : $URL"
+          sleep 60
+          for i in 1 2 3; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -L "$URL" || true)
+            echo "Essai $i : $CODE"
+            case "$CODE" in 2*|3*)
+              gh issue edit "$NUMERO" -R "$DEPOT" --add-label fausse-alerte
+              gh issue comment "$NUMERO" -R "$DEPOT" --body "Fausse alerte : re-testé 1 minute après, le site répond ($CODE). Aucun message Telegram envoyé."
+              exit 0 ;;
+            esac
+            [ "$i" -lt 3 ] && sleep 20
+          done
+          gh issue edit "$NUMERO" -R "$DEPOT" --add-label panne-confirmee
+          gh issue comment "$NUMERO" -R "$DEPOT" --body "Panne confirmée : 3 essais en échec, 1 minute après la première alerte. Message Telegram envoyé."
+          envoyer "🟥 ${NOM} est en panne (confirmé : toujours injoignable 1 minute après, 3 essais). ${LIEN}"

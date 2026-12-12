@@ -4,12 +4,14 @@ repo: statut-serveurs
 sites:
   - name: n8n (agent commercial)
     url: https://n8n.globalcomagency.com/healthz
+  - name: Signature en ligne (Documenso)
+    url: https://signature.globalcomagency.com/signin
 
 status-website:
   baseUrl: /statut-serveurs
   name: Statut des serveurs
   introTitle: "Disponibilité des services"
-  introMessage: Vérifié toutes les 5 minutes depuis l'extérieur.
+  introMessage: Vérifié depuis l'extérieur environ toutes les 5 à 60 minutes (selon GitHub). Une panne n'est signalée qu'après un nouvel essai 1 minute plus tard.
   navbar:
     - title: Statut
       href: /
