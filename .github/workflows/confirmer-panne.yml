@@ -31,17 +31,19 @@ jobs:
           BOT: ${{ secrets.NOTIFICATION_TELEGRAM_BOT_KEY }}
           CHAT: ${{ secrets.NOTIFICATION_TELEGRAM_CHAT_ID }}
         run: |
+          BOT=$(printf '%s' "$BOT" | tr -d '[:space:]')
+          CHAT=$(printf '%s' "$CHAT" | tr -d '[:space:]')
           envoyer() {
-            curl -s -o /dev/null -w "Telegram : %{http_code}\n" \
+            curl -s -o /dev/null -w "%{http_code}" --max-time 20 \
               "https://api.telegram.org/bot${BOT}/sendMessage" \
               --data-urlencode "chat_id=${CHAT}" --data-urlencode "text=$1" \
-              --data-urlencode "disable_web_page_preview=true"
+              --data-urlencode "disable_web_page_preview=true" || true
           }
           NOM=$(printf '%s' "$TITRE" | sed -E 's/^[^ ]+ //; s/ is down$//; s/ has degraded performance$//')
 
           if [ "$ACTION" = "closed" ]; then
             if [ "$CONFIRMEE" = "true" ]; then
-              envoyer "🟩 ${NOM} remarche. ${LIEN}"
+              echo "Telegram : $(envoyer "🟩 ${NOM} remarche. ${LIEN}")"
             else
               echo "Fausse alerte déjà classée : aucun message."
             fi
@@ -62,5 +64,7 @@ jobs:
             [ "$i" -lt 3 ] && sleep 20
           done
           gh issue edit "$NUMERO" -R "$DEPOT" --add-label panne-confirmee
-          gh issue comment "$NUMERO" -R "$DEPOT" --body "Panne confirmée : 3 essais en échec, 1 minute après la première alerte. Message Telegram envoyé."
-          envoyer "🟥 ${NOM} est en panne (confirmé : toujours injoignable 1 minute après, 3 essais). ${LIEN}"
+          T=$(envoyer "🟥 ${NOM} est en panne (confirmé : toujours injoignable 1 minute après, 3 essais). ${LIEN}")
+          echo "Telegram : $T"
+          gh issue comment "$NUMERO" -R "$DEPOT" --body "Panne confirmée : 3 essais en échec, 1 minute après la première alerte. Telegram : $T (200 = envoyé)."
+          [ "$T" = 200 ]
