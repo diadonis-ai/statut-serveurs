@@ -5,16 +5,16 @@
     "icon": "https://icons.duckduckgo.com/ip3/n8n.globalcomagency.com.ico",
     "slug": "n8n-agent-commercial",
     "status": "up",
-    "uptime": "88.83%",
-    "uptimeDay": "72.86%",
-    "uptimeWeek": "88.75%",
-    "uptimeMonth": "88.83%",
-    "uptimeYear": "88.83%",
-    "time": 471,
-    "timeDay": 472,
-    "timeWeek": 468,
-    "timeMonth": 471,
-    "timeYear": 471,
+    "uptime": "88.16%",
+    "uptimeDay": "70.34%",
+    "uptimeWeek": "87.98%",
+    "uptimeMonth": "88.16%",
+    "uptimeYear": "88.16%",
+    "time": 468,
+    "timeDay": 445,
+    "timeWeek": 465,
+    "timeMonth": 468,
+    "timeYear": 468,
     "dailyMinutesDown": {
       "2026-12-11": 149,
       "2026-12-12": 113,
@@ -23,7 +23,7 @@
       "2026-12-15": 66,
       "2026-12-16": 95,
       "2026-12-17": 315,
-      "2026-12-18": 219
+      "2026-12-18": 297
     }
   },
   {
@@ -31,17 +31,17 @@
     "url": "https://signature.globalcomagency.com/signin",
     "icon": "https://icons.duckduckgo.com/ip3/signature.globalcomagency.com.ico",
     "slug": "signature-en-ligne-documenso",
-    "status": "down",
-    "uptime": "89.60%",
-    "uptimeDay": "75.45%",
-    "uptimeWeek": "89.60%",
-    "uptimeMonth": "89.60%",
-    "uptimeYear": "89.60%",
-    "time": 631,
-    "timeDay": 644,
-    "timeWeek": 631,
-    "timeMonth": 631,
-    "timeYear": 631,
+    "status": "up",
+    "uptime": "88.73%",
+    "uptimeDay": "72.69%",
+    "uptimeWeek": "88.73%",
+    "uptimeMonth": "88.73%",
+    "uptimeYear": "88.73%",
+    "time": 626,
+    "timeDay": 615,
+    "timeWeek": 626,
+    "timeMonth": 626,
+    "timeYear": 626,
     "dailyMinutesDown": {
       "2026-12-12": 50,
       "2026-12-13": 96,
@@ -49,7 +49,7 @@
       "2026-12-15": 61,
       "2026-12-16": 80,
       "2026-12-17": 280,
-      "2026-12-18": 205
+      "2026-12-18": 283
     }
   }
 ]
